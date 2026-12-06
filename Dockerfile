@@ -4,7 +4,7 @@ FROM node:24-slim
 
 ENV PUPPETEER_SKIP_DOWNLOAD=1
 ENV HOST=0.0.0.0
-ENV PORT=8000
+ENV PORT=80
 
 WORKDIR /app
 
@@ -14,7 +14,7 @@ RUN npm ci --no-audit --no-fund --include=dev
 
 COPY . .
 
-EXPOSE 8000
+EXPOSE 80
 
-# PORT 由平台注入（Koyeb/Render 都是），未注入时退到 8000
-CMD ["sh", "-lc", "exec npx vite preview --host 0.0.0.0 --port ${PORT:-8000}"]
+# Back4App 默认探测 80 端口；平台若注入 PORT 则优先用平台的
+CMD ["sh", "-lc", "exec npx vite preview --host 0.0.0.0 --port ${PORT:-80}"]
