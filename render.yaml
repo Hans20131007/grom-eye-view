@@ -1,0 +1,20 @@
+# Render 部署描述文件
+# 静态产物已随仓库提交，所以这里不跑 vite build，只装依赖直接起服务。
+# 免费实例 512MB 内存，现场打包 Cesium 会 OOM，跳过构建是刻意的。
+services:
+  - type: web
+    name: grom-eye-view
+    runtime: node
+    plan: free
+    buildCommand: npm ci --no-audit --no-fund
+    startCommand: HOST=0.0.0.0 npm run preview
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: 24.23.0
+      # 装依赖时跳过 Chromium 下载，省 150MB 和几分钟
+      - key: PUPPETEER_SKIP_DOWNLOAD
+        value: "1"
+      # vite preview 默认端口 4173，Render 会注入 PORT，项目配置已读取该变量
+      - key: NODE_OPTIONS
+        value: --max-old-space-size=384
